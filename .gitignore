@@ -1,0 +1,17 @@
+# Maven / Java
+target/
+*.class
+*.jar
+*.log
+
+# NetBeans (keep the .form files; they are the Design View)
+nbproject/private/
+nbactions.xml
+nb-configuration.xml
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
