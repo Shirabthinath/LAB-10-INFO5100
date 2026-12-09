@@ -2,13 +2,14 @@
 -- INFO5100 Final Project - Shirabthinath Shivaji (NUID 003106986)
 --
 -- Hierarchy:  Enterprise -> Organization -> User
--- Platform Admin is ecosystem-level, so users.organization_id is NULL for that role.
+-- Both admins (Platform Admin and Trust and Safety Admin) are ecosystem-level,
+-- so users.organization_id is NULL for those two roles.
 --
 -- Work requests are the messages that move between users:
---   VERIFICATION  Student        -> Campus Admin     (inside Campus Talent Network)
---   POSTING       Business Owner -> Platform Admin   (project approval)
---   PITCH         Student        -> Business Owner   (crosses enterprises)
---   HIRE          Business Owner -> Student          (crosses enterprises)
+--   POSTING       Business Owner -> Platform Admin          (project approval)
+--   PITCH         Student        -> Business Owner          (crosses enterprises)
+--   HIRE          Business Owner -> Student                 (crosses enterprises)
+--   REPORT        Owner or Student -> Trust and Safety Admin (about another user; crosses enterprises)
 
 CREATE DATABASE IF NOT EXISTS proof_db
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -37,9 +38,9 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash    CHAR(64)     NOT NULL,           -- SHA-256 hex, never the plain password
     full_name        VARCHAR(100) NOT NULL,
     email            VARCHAR(120) NOT NULL UNIQUE,
-    role             ENUM('PLATFORM_ADMIN', 'CAMPUS_ADMIN', 'BUSINESS_OWNER', 'STUDENT') NOT NULL,
-    organization_id  INT NULL,                         -- NULL only for PLATFORM_ADMIN
-    verified         BOOLEAN NOT NULL DEFAULT FALSE,   -- students become TRUE after Campus Admin approval
+    role             ENUM('PLATFORM_ADMIN', 'TRUST_SAFETY_ADMIN', 'BUSINESS_OWNER', 'STUDENT') NOT NULL,
+    organization_id  INT NULL,                         -- NULL for the two admin roles
+    verified         BOOLEAN NOT NULL DEFAULT FALSE,   -- TRUE when the college email passed the check; Trust and Safety can revoke it
     active           BOOLEAN NOT NULL DEFAULT TRUE,
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_user_org FOREIGN KEY (organization_id)
@@ -61,21 +62,31 @@ CREATE TABLE IF NOT EXISTS projects (
 
 CREATE TABLE IF NOT EXISTS work_requests (
     id           INT AUTO_INCREMENT PRIMARY KEY,
-    type         ENUM('VERIFICATION', 'POSTING', 'PITCH', 'HIRE') NOT NULL,
+    type         ENUM('POSTING', 'PITCH', 'HIRE', 'REPORT') NOT NULL,
     sender_id    INT NOT NULL,
     receiver_id  INT NOT NULL,                         -- the receiver's work queue = rows where receiver_id = me
-    project_id   INT NULL,                             -- NULL for VERIFICATION
+    project_id   INT NULL,                             -- NULL for REPORT
     message      TEXT NULL,
     link         VARCHAR(255) NULL,                    -- deck or prototype URL on a PITCH
     amount       DECIMAL(10,2) NULL,                   -- agreed amount on a HIRE
     rating       TINYINT NULL,                         -- 1-5, set when a HIRE is completed
+    subject_user_id INT NULL,                          -- the user being reported (REPORT only)
+    resolution   VARCHAR(255) NULL,                    -- REPORT: what Trust and Safety did; HIRE: the owner's comment when rating
     status       ENUM('PENDING', 'APPROVED', 'REJECTED', 'ACCEPTED', 'COMPLETED') NOT NULL DEFAULT 'PENDING',
     created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     resolved_at  TIMESTAMP NULL,
     -- one posting per project, one pitch per student per project, one hire per project
     UNIQUE KEY uq_request (project_id, sender_id, type),
+    -- one report per reporter per reported user (rows without a subject never collide)
+    UNIQUE KEY uq_report (type, sender_id, subject_user_id),
     CONSTRAINT chk_rating CHECK (rating IS NULL OR rating BETWEEN 1 AND 5),
     CONSTRAINT fk_wr_sender   FOREIGN KEY (sender_id)   REFERENCES users (id)    ON DELETE CASCADE,
     CONSTRAINT fk_wr_receiver FOREIGN KEY (receiver_id) REFERENCES users (id)    ON DELETE CASCADE,
-    CONSTRAINT fk_wr_project  FOREIGN KEY (project_id)  REFERENCES projects (id) ON DELETE CASCADE
+    CONSTRAINT fk_wr_project  FOREIGN KEY (project_id)  REFERENCES projects (id) ON DELETE CASCADE,
+    CONSTRAINT fk_wr_subject  FOREIGN KEY (subject_user_id) REFERENCES users (id) ON DELETE CASCADE
 );
+
+-- MySQL does not allow CHECK constraints on columns that have ON DELETE CASCADE,
+-- so "a REPORT must name a subject" and "you cannot report yourself" are enforced
+-- in the Java service layer (ReportService), not here.
+-- Status words on a REPORT: PENDING (waiting), APPROVED (action taken), REJECTED (dismissed).
