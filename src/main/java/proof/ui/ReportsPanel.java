@@ -45,7 +45,7 @@ class ReportsPanel extends Page {
         Theme.secondary(btnDismiss);
         Ui.widths(tblReports, 80, 150, 150, 480, 110);
         txtaMessage.setEditable(false);
-        cmbAction.setPreferredSize(new java.awt.Dimension(200, 40));
+        cmbAction.setPreferredSize(new java.awt.Dimension(250, 40));
 
         JPanel queue = Ui.card(18);
         queue.add(Ui.row(10, Ui.cardTitle("Report queue"), Ui.spacer(), lblQueue), BorderLayout.NORTH);
