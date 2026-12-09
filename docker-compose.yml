@@ -1,0 +1,29 @@
+# Starts MySQL for Proof and loads the schema + demo data on first start.
+#   docker compose up -d
+# The scripts in db/init run only when the data volume is empty. To start over:
+#   docker compose down -v && docker compose up -d
+# (or run db/reset_demo.sql in MySQL Workbench to reset just the data).
+#
+# Host port is 3307 so it does not clash with a MySQL container from earlier labs on 3306.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: proof-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: proofroot
+      MYSQL_DATABASE: proof_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - proof_mysql_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pproofroot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  proof_mysql_data:
