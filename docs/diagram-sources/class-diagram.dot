@@ -1,0 +1,95 @@
+digraph Proof {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.9, bgcolor="#F7F5F0", pad=0.4, splines=true, compound=true, newrank=true, labelloc=t, label=<<font point-size="22"><b>Proof. - class diagram</b></font><br/><font point-size="12" color="#5C6070">Layers: ui  &#8594;  service  &#8594;  dao  &#8594;  DatabaseConnector  &#8594;  MySQL.   Model and Role classes are used by every layer.</font>>];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#5C6070", fontcolor="#5C6070", arrowsize=0.8];
+
+  subgraph cluster_ui { label=<<b>proof.ui</b>  (Swing screens)>; style="rounded,filled"; fillcolor="#FFFFFF"; color="#D9D3C4"; fontsize=13;
+    LoginFrame [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FDE7DA" color="#B9440B"><tr><td><b>LoginFrame</b></td></tr><hr/><tr><td align="left">txtUsername, pwdPassword<br align="left"/>btnSignIn, btnCreateAccount<br align="left"/></td></tr><hr/><tr><td align="left">signIn()  createAccount()<br align="left"/></td></tr></table>>];
+    MainFrame [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FDE7DA" color="#B9440B"><tr><td><b>MainFrame</b></td></tr><hr/><tr><td align="left">menuItems : List&lt;String&gt;<br align="left"/>pnlContent (CardLayout)<br align="left"/></td></tr><hr/><tr><td align="left">createPanelFor(item)<br align="left"/>show(item)  logout()<br align="left"/></td></tr></table>>];
+    Page [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FDE7DA" color="#B9440B"><tr><td><b><i>Page</i></b></td></tr><hr/><tr><td align="left">&#171;abstract&#187;  JPanel<br align="left"/></td></tr><hr/><tr><td align="left"><i>reload()</i><br align="left"/>shown()  refresh()<br align="left"/>attempt(Runnable) : boolean<br align="left"/>success()  problem()<br align="left"/></td></tr></table>>];
+    Panels [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FDE7DA" color="#B9440B"><tr><td><b>Page subclasses</b></td></tr><hr/><tr><td align="left">ManageUsersPanel, ApproveProjectsPanel<br align="left"/>MyProjectsPanel, ReviewPitchesPanel<br align="left"/>CompleteRatePanel, BrowseProjectsPanel<br align="left"/>PitchesOffersPanel, ReportsPanel<br align="left"/>RestrictedAccountsPanel<br align="left"/></td></tr></table>>];
+    FormDialog [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FDE7DA" color="#B9440B"><tr><td><b><i>FormDialog</i></b></td></tr><hr/><tr><td align="left">&#171;abstract&#187;  JDialog<br align="left"/></td></tr><hr/><tr><td align="left">build(form, primary, cancel)<br align="left"/>attempt(Runnable) : boolean<br align="left"/>showError(String)<br align="left"/></td></tr></table>>];
+    Dialogs [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FDE7DA" color="#B9440B"><tr><td><b>FormDialog subclasses</b></td></tr><hr/><tr><td align="left">RegisterDialog, UserDialog, ReportDialog<br align="left"/></td></tr></table>>];
+    Theme [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF4EC" color="#B9440B"><tr><td><b>Theme</b>  (static helper)</td></tr><hr/><tr><td align="left">colours, fonts<br align="left"/>apply(Container)<br align="left"/>primary() secondary() danger()<br align="left"/></td></tr></table>>];
+  }
+
+  subgraph cluster_service { label=<<b>proof.service</b>  (rules and transactions)>; style="rounded,filled"; fillcolor="#FFFFFF"; color="#D9D3C4"; fontsize=13;
+    AuthService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E4EBF7" color="#2C4E8E"><tr><td><b>AuthService</b></td></tr><hr/><tr><td align="left">login(username, password) : LoginResult<br align="left"/></td></tr></table>>];
+    UserService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E4EBF7" color="#2C4E8E"><tr><td><b>UserService</b></td></tr><hr/><tr><td align="left">register(...) : User<br align="left"/>createByAdmin(...) : User<br align="left"/>update(...)  setActive(...)  delete(...)<br align="left"/>listAll() : List&lt;User&gt;<br align="left"/></td></tr></table>>];
+    ProjectService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E4EBF7" color="#2C4E8E"><tr><td><b>ProjectService</b></td></tr><hr/><tr><td align="left">post(...)  update(...)  delete(...)<br align="left"/>listMine()  listOpen()  listPostings()<br align="left"/>decide(admin, requestId, approve)<br align="left"/>countByStatus()<br align="left"/></td></tr></table>>];
+    PitchService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E4EBF7" color="#2C4E8E"><tr><td><b>PitchService</b></td></tr><hr/><tr><td align="left">sendPitch(...)  listMyPitches()<br align="left"/>listPitchesForProject()  rejectPitch()<br align="left"/>hire(owner, pitchId, amount)<br align="left"/>listOffers()  acceptOffer()  declineOffer()<br align="left"/>listHires()  complete(owner, hireId, rating, comment)<br align="left"/></td></tr></table>>];
+    ReportService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E4EBF7" color="#2C4E8E"><tr><td><b>ReportService</b></td></tr><hr/><tr><td align="left">REASONS : List&lt;String&gt;<br align="left"/></td></tr><hr/><tr><td align="left">send(reporter, subjectId, reason, details)<br align="left"/>listReports()  actionsFor(report)<br align="left"/>takeAction(...)  dismiss(...)<br align="left"/>listRestricted()  restore(admin, userId)<br align="left"/></td></tr></table>>];
+    Rules [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F0EDE6" color="#6B6558"><tr><td><b>Validation, Access</b></td></tr><hr/><tr><td align="left">field rules, role checks<br align="left"/>throw BusinessRuleException<br align="left"/>(friendly message for the screen)<br align="left"/></td></tr></table>>];
+  }
+
+  subgraph cluster_dao { label=<<b>proof.dao</b>  (SQL only)>; style="rounded,filled"; fillcolor="#FFFFFF"; color="#D9D3C4"; fontsize=13;
+    UserDAO [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F1E8" color="#1D7048"><tr><td><b>UserDAO</b></td></tr><hr/><tr><td align="left">authenticate  findAll  findById<br align="left"/>insert  update  setActive  setVerified<br align="left"/>delete  usernameExists  emailExists<br align="left"/>findRestricted  countActiveByRole<br align="left"/></td></tr></table>>];
+    ProjectDAO [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F1E8" color="#1D7048"><tr><td><b>ProjectDAO</b></td></tr><hr/><tr><td align="left">insert  findById  findByOwner<br align="left"/>findOpen  update  setStatus<br align="left"/>delete  countByStatus<br align="left"/></td></tr></table>>];
+    WorkRequestDAO [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F1E8" color="#1D7048"><tr><td><b>WorkRequestDAO</b></td></tr><hr/><tr><td align="left">insert  findById  findByReceiver  findBySender<br align="left"/>findPitchesForProject  pitchExists  reportExists<br align="left"/>setStatus  complete  resetHire<br align="left"/>rejectOtherPendingPitches<br align="left"/></td></tr></table>>];
+    OrganizationDAO [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F1E8" color="#1D7048"><tr><td><b>OrganizationDAO</b></td></tr><hr/><tr><td align="left">findFirstByEnterpriseType<br align="left"/></td></tr></table>>];
+    DatabaseConnector [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F0EDE6" color="#6B6558"><tr><td><b>DatabaseConnector</b>  &#171;Singleton&#187;</td></tr><hr/><tr><td align="left">getInstance()<br align="left"/>read(msg, SqlWork) : T<br align="left"/>transaction(msg, SqlWork) : T<br align="left"/>isAvailable() : boolean<br align="left"/></td></tr></table>>];
+  }
+
+  subgraph cluster_model { label=<<b>proof.model</b>  (plain beans)>; style="rounded,filled"; fillcolor="#FFFFFF"; color="#D9D3C4"; fontsize=13;
+    User [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F7F0FF" color="#5B3E96"><tr><td><b>User</b></td></tr><hr/><tr><td align="left">id, username, fullName, email<br align="left"/>roleType : RoleType<br align="left"/>organizationId : Integer  (null for admins)<br align="left"/>verified, active<br align="left"/></td></tr><hr/><tr><td align="left">getRole() : Role<br align="left"/></td></tr></table>>];
+    Organization [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F7F0FF" color="#5B3E96"><tr><td><b>Organization</b></td></tr><hr/><tr><td align="left">id, name<br align="left"/>enterprise (Small Business Network or<br align="left"/>Campus Talent Network)<br align="left"/></td></tr></table>>];
+    Project [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F7F0FF" color="#5B3E96"><tr><td><b>Project</b></td></tr><hr/><tr><td align="left">id, title, description, budget<br align="left"/>ownerId, status : ProjectStatus<br align="left"/>createdAt<br align="left"/></td></tr></table>>];
+    WorkRequest [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F7F0FF" color="#5B3E96"><tr><td><b>WorkRequest</b></td></tr><hr/><tr><td align="left">id, type : RequestType<br align="left"/>senderId, receiverId<br align="left"/>projectId, subjectUserId  (REPORT)<br align="left"/>message, link, amount, rating<br align="left"/>resolution, status : RequestStatus<br align="left"/>createdAt, resolvedAt<br align="left"/></td></tr></table>>];
+    Enums [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F7F0FF" color="#5B3E96"><tr><td><b>&#171;enumeration&#187;</b></td></tr><hr/><tr><td align="left">RequestType: POSTING, PITCH, HIRE, REPORT<br align="left"/>RequestStatus: PENDING, APPROVED, REJECTED,<br align="left"/>   ACCEPTED, COMPLETED<br align="left"/>ProjectStatus: PENDING, APPROVED, REJECTED,<br align="left"/>   HIRED, COMPLETED<br align="left"/></td></tr></table>>];
+  }
+
+  subgraph cluster_role { label=<<b>proof.role</b>  (Factory pattern)>; style="rounded,filled"; fillcolor="#FFFFFF"; color="#D9D3C4"; fontsize=13;
+    Role [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF7D6" color="#8A6D00"><tr><td><b><i>Role</i></b></td></tr><hr/><tr><td align="left">&#171;abstract&#187;<br align="left"/></td></tr><hr/><tr><td align="left"><i>getType() : RoleType</i><br align="left"/><i>getWorkAreaTitle() : String</i><br align="left"/><i>getMenuItems() : List&lt;String&gt;</i><br align="left"/>isAdmin() : boolean<br align="left"/></td></tr></table>>];
+    RoleSubs [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF7D6" color="#8A6D00"><tr><td><b>Role subclasses</b></td></tr><hr/><tr><td align="left">PlatformAdminRole  (admin)<br align="left"/>TrustSafetyAdminRole  (admin)<br align="left"/>BusinessOwnerRole  (normal)<br align="left"/>StudentRole  (normal)<br align="left"/></td></tr></table>>];
+    RoleFactory [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF7D6" color="#8A6D00"><tr><td><b>RoleFactory</b></td></tr><hr/><tr><td align="left">create(RoleType) : Role<br align="left"/></td></tr></table>>];
+    RoleType [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF7D6" color="#8A6D00"><tr><td><b>&#171;enumeration&#187;  RoleType</b></td></tr><hr/><tr><td align="left">PLATFORM_ADMIN, TRUST_SAFETY_ADMIN<br align="left"/>BUSINESS_OWNER, STUDENT<br align="left"/></td></tr></table>>];
+  }
+
+  // inheritance (hollow triangle)
+  Panels -> Page [arrowhead=empty, label="extends"];
+  Dialogs -> FormDialog [arrowhead=empty, label="extends"];
+  RoleSubs -> Role [arrowhead=empty, label="extends"];
+
+  // ui -> service
+  LoginFrame -> AuthService [label="uses"];
+  LoginFrame -> Dialogs [label="opens", style=dashed];
+  LoginFrame -> MainFrame [label="opens", style=dashed];
+  MainFrame -> Panels [label="creates by role"];
+  Panels -> ProjectService; Panels -> PitchService; Panels -> ReportService; Panels -> UserService;
+  Dialogs -> UserService;
+  Dialogs -> ReportService;
+  MainFrame -> Role [label="menu from", style=dashed];
+
+  // service -> dao
+  AuthService -> UserDAO;
+  UserService -> UserDAO;
+  UserService -> OrganizationDAO;
+  ProjectService -> ProjectDAO;
+  ProjectService -> WorkRequestDAO;
+  PitchService -> WorkRequestDAO;
+  PitchService -> ProjectDAO;
+  PitchService -> UserDAO;
+  ReportService -> WorkRequestDAO;
+  ReportService -> UserDAO;
+  UserService -> Rules [style=dashed];
+  ProjectService -> Rules [style=dashed];
+  PitchService -> Rules [style=dashed];
+  ReportService -> Rules [style=dashed];
+
+  // dao -> connector
+  UserDAO -> DatabaseConnector [label="Connection"];
+  ProjectDAO -> DatabaseConnector;
+  WorkRequestDAO -> DatabaseConnector;
+  OrganizationDAO -> DatabaseConnector;
+
+  // model relations
+  Organization -> User [arrowhead=none, taillabel="1", headlabel="0..*", label="employs"];
+  User -> Project [arrowhead=none, taillabel="1", headlabel="0..*", label="posts"];
+  Project -> WorkRequest [arrowhead=none, taillabel="1", headlabel="0..*", label="has"];
+  User -> WorkRequest [arrowhead=none, taillabel="1", headlabel="0..*", label="sends / receives"];
+  User -> Role [label="role", style=dashed];
+  RoleFactory -> Role [label="creates", style=dashed];
+  RoleFactory -> RoleType [style=dashed];
+  WorkRequest -> Enums [style=dashed];
+  DAO_to_model [shape=point, style=invis, width=0];
+}

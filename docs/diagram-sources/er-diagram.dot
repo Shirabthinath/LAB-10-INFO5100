@@ -1,0 +1,26 @@
+digraph ER {
+  graph [rankdir=LR, bgcolor="#F7F5F0", pad=0.4, nodesep=0.5, ranksep=1.1, fontname="Helvetica", labelloc=t,
+         label=<<font point-size="22"><b>Proof. - database (ER) diagram</b></font><br/><font point-size="12" color="#5C6070">MySQL 8, database proof_db. PK = primary key, FK = foreign key, UQ = unique.</font>>];
+  node [shape=plain, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, color="#5C6070", fontcolor="#5C6070", arrowhead=crow, arrowtail=tee, dir=both];
+
+  enterprises [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#2C4E8E" bgcolor="#FFFFFF"><tr><td bgcolor="#E4EBF7" colspan="2"><b>enterprises</b></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr><tr><td align="left">UQ</td><td align="left">name</td></tr><tr><td></td><td align="left">type  (BUSINESS | CAMPUS)</td></tr><tr><td></td><td align="left">created_at</td></tr></table>>];
+  organizations [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#2C4E8E" bgcolor="#FFFFFF"><tr><td bgcolor="#E4EBF7" colspan="2"><b>organizations</b></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr><tr><td align="left">FK</td><td align="left">enterprise_id</td></tr><tr><td align="left">UQ</td><td align="left">(enterprise_id, name)</td></tr><tr><td></td><td align="left">created_at</td></tr></table>>];
+  users [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1D7048" bgcolor="#FFFFFF"><tr><td bgcolor="#E3F1E8" colspan="2"><b>users</b></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr><tr><td align="left">UQ</td><td align="left">username</td></tr><tr><td></td><td align="left">password_hash  (SHA-256)</td></tr><tr><td></td><td align="left">full_name</td></tr><tr><td align="left">UQ</td><td align="left">email</td></tr>
+    <tr><td></td><td align="left">role  (PLATFORM_ADMIN | TRUST_SAFETY_ADMIN |<br align="left"/>BUSINESS_OWNER | STUDENT)<br align="left"/></td></tr><tr><td align="left">FK</td><td align="left">organization_id  (NULL for admins)</td></tr><tr><td></td><td align="left">verified, active, created_at</td></tr></table>>];
+  projects [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#B9440B" bgcolor="#FFFFFF"><tr><td bgcolor="#FDE7DA" colspan="2"><b>projects</b></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr><tr><td></td><td align="left">title, description</td></tr><tr><td></td><td align="left">budget  (CHECK &gt; 0)</td></tr><tr><td align="left">FK</td><td align="left">owner_id</td></tr><tr><td></td><td align="left">status  (PENDING | APPROVED | REJECTED |<br align="left"/>HIRED | COMPLETED)<br align="left"/></td></tr><tr><td></td><td align="left">created_at</td></tr></table>>];
+  work_requests [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#5B3E96" bgcolor="#FFFFFF"><tr><td bgcolor="#F7F0FF" colspan="2"><b>work_requests</b></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr><tr><td></td><td align="left">type  (POSTING | PITCH | HIRE | REPORT)</td></tr><tr><td align="left">FK</td><td align="left">sender_id</td></tr><tr><td align="left">FK</td><td align="left">receiver_id  (the work queue)</td></tr><tr><td align="left">FK</td><td align="left">project_id  (NULL for REPORT)</td></tr><tr><td align="left">FK</td><td align="left">subject_user_id  (REPORT only)</td></tr>
+    <tr><td></td><td align="left">message, link, amount</td></tr><tr><td></td><td align="left">rating  (CHECK 1 to 5)</td></tr><tr><td></td><td align="left">resolution</td></tr><tr><td></td><td align="left">status  (PENDING | APPROVED | REJECTED |<br align="left"/>ACCEPTED | COMPLETED)<br align="left"/></td></tr><tr><td></td><td align="left">created_at, resolved_at</td></tr>
+    <tr><td align="left">UQ</td><td align="left">(project_id, sender_id, type)</td></tr><tr><td align="left">UQ</td><td align="left">(type, sender_id, subject_user_id)</td></tr></table>>];
+
+  enterprises -> organizations [label="has many", headlabel="  *", taillabel="1  ", arrowtail=tee];
+  organizations -> users [label="has many", headlabel="  *", taillabel="1  "];
+  users -> projects [label="owns", headlabel="  *", taillabel="1  "];
+  projects -> work_requests [label="about", headlabel="  *", taillabel="1  "];
+  users -> work_requests [label="sends / receives /\nis reported in", headlabel="  *", taillabel="1  "];
+}
