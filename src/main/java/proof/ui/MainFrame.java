@@ -156,7 +156,7 @@ public class MainFrame extends JFrame {
         RoleType type = user.getRoleType();
         if (type == RoleType.STUDENT) {
             return user.isVerified()
-                    ? new PillLabel("✓ Verified student", Theme.Kind.OK)
+                    ? new PillLabel("Verified student", Theme.Kind.OK)
                     : new PillLabel("Not verified", Theme.Kind.WARN);
         }
         return new PillLabel(type.getDisplayName(), type == RoleType.BUSINESS_OWNER ? Theme.Kind.OK : Theme.Kind.ACCENT);
