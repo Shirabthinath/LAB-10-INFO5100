@@ -141,7 +141,7 @@ All demo accounts use the password **`Proof@123`**. The login window also has on
 | `student_ava`, `student_noah`, `student_lena` | Student (verified) |
 | `student_omar` | Student (verification removed by Trust and Safety, report #11) |
 
-The demo data has five projects covering every status (one pending, approved ones with pitches, one hired, one completed with a 5-star rating), and three reports (one pending, one acted on, one dismissed). A walk-through for the presentation is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+The demo data has five projects covering every status (one pending, approved ones with pitches, one hired, one completed with a 5-star rating), and three reports (one pending, one acted on, one dismissed).
 
 ## Screenshots
 
