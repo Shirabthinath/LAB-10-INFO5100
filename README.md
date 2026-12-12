@@ -143,6 +143,10 @@ All demo accounts use the password **`Proof@123`**. The login window also has on
 
 The demo data has five projects covering every status (one pending, approved ones with pitches, one hired, one completed with a 5-star rating), and three reports (one pending, one acted on, one dismissed).
 
+## Presentation
+
+The final presentation (16 slides, with speaker notes) is in [`docs/Proof Final Presentation.pptx`](docs/Proof%20Final%20Presentation.pptx). It covers the problem, why both enterprises are essential, roles, work requests, the use case and class diagrams, the data model, screenshots of every role, the CRUD proof in MySQL Workbench, the live demo plan and future scope.
+
 ## Screenshots
 
 See [`docs/screenshots/`](docs/screenshots/README.md): every window of the app, plus MySQL Workbench views of Create, Read, Update and Delete.
