@@ -147,6 +147,10 @@ The demo data has five projects covering every status (one pending, approved one
 
 The final presentation (16 slides, with speaker notes) is in [`docs/Proof Final Presentation.pptx`](docs/Proof%20Final%20Presentation.pptx). It covers the problem, why both enterprises are essential, roles, work requests, the use case and class diagrams, the data model, screenshots of every role, the CRUD proof in MySQL Workbench, the live demo plan and future scope.
 
+## Project guide
+
+A hands-on walkthrough with screenshots is in [`docs/Proof Project Guide.pdf`](docs/Proof%20Project%20Guide.pdf) (35 pages). It covers setup, a ten-stop tour of every role, the same actions seen in MySQL Workbench with SQL, and how the code and data model fit together.
+
 ## Screenshots
 
 See [`docs/screenshots/`](docs/screenshots/README.md): every window of the app, plus MySQL Workbench views of Create, Read, Update and Delete.
