@@ -20,6 +20,7 @@ Every window of the app, and MySQL Workbench views of Create, Read, Update and D
 | [`12-student-browse.png`](12-student-browse.png) | Student - Browse Projects, a project selected |
 | [`13-student-pitches-offers.png`](13-student-pitches-offers.png) | Student - My Pitches and Offers |
 | [`14-student-unverified.png`](14-student-unverified.png) | `student_omar` with the "verification removed" banner |
+| [`15-owner-rated-complete.png`](15-owner-rated-complete.png) | Business Owner - Complete and Rate after rating: success banner, COMPLETED status, 5 / 5 |
 
 ## MySQL Workbench - Create, Read, Update, Delete
 
